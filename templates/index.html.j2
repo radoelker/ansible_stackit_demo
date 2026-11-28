@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to STACKIT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5f5;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 800px;
+        }
+        h1 {
+            color: {{ app_color }};
+        }
+        .server-info {
+            margin-top: 20px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Successfully deployed on STACKIT with Ansible!</h1>
+        <p>This webpage was automatically set up by an Ansible playbook.</p>
+        <div class="server-info">
+            <p><strong>Server:</strong> {{ ansible_facts['hostname'] }}</p>
+            <p><strong>IP Address:</strong> {{ ansible_facts['default_ipv4']['address'] }}</p>
+            <p><strong>Operating System:</strong> {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
+            <p><strong>App Version:</strong> {{ app_version }}</p>
+            <p><strong>Deployed on:</strong> {{ ansible_facts['date_time']['iso8601'] }}</p>
+        </div>
+    </div>
+</body>
+</html>

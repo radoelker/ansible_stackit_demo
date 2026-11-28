@@ -1,0 +1,17 @@
+---
+# Webserver configuration
+http_port: 80
+domain_name: example.stackit.cloud
+app_root: /var/www/webapp
+app_user: www-data
+app_group: www-data
+
+# Security
+firewall_allowed_ports:
+  - "22"
+  - "80"
+  - "443"
+
+# Application details
+app_color: "#36a647"  # STACKIT Green
+app_version: "1.0.0"

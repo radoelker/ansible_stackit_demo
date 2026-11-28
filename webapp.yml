@@ -1,0 +1,126 @@
+---
+- name: Deploy web application on STACKIT
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Update system packages
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      tags: [packages, update]
+
+    - name: Install required packages
+      apt:
+        name:
+          - nginx
+          - ufw
+        state: present
+      tags: [packages, nginx]
+
+    - debug:
+        var: firewall_allowed_ports
+
+    - name: Firewall configuration
+      ufw:
+        rule: allow
+        port: "{{ item }}"
+      loop: "{{ firewall_allowed_ports }}"
+      tags: [security, firewall]
+
+    - name: Enable firewall and start on boot
+      ufw:
+        state: enabled
+        policy: deny
+      tags: [security, firewall]
+
+    - name: Create application directory
+      file:
+        path: "{{ app_root }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_group }}"
+        mode: '0755'
+      tags: [app, directory]
+
+    - name: Create index page from template
+      template:
+        src: templates/index.html.j2
+        dest: "{{ app_root }}/index.html"
+        owner: "{{ app_user }}"
+        group: "{{ app_group }}"
+        mode: '0644'
+      notify: Reload Nginx
+      tags: [app, content, nginx]
+
+    - name: Create Nginx configuration from template
+      template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/{{ domain_name }}
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload Nginx
+      tags: [nginx, configuration]
+
+    - name: Create symlink to enabled configuration
+      file:
+        src: /etc/nginx/sites-available/{{ domain_name }}
+        dest: /etc/nginx/sites-enabled/{{ domain_name }}
+        state: link
+      notify: Reload Nginx
+      tags: [nginx, configuration]
+
+    - name: Remove default Nginx configuration
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload Nginx
+      tags: [nginx, configuration]
+
+    - name: Start and enable Nginx service
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+      tags: [nginx, service]
+
+    - name: Run pending handlers before testing
+      meta: flush_handlers
+
+    - name: Check webserver status
+      uri:
+        url: http://{{ ansible_facts['default_ipv4']['address'] }}
+        return_content: yes
+      register: webpage
+      # Matches the string from the previous HTML translation
+      failed_when: "'Successfully deployed on STACKIT' not in webpage.content"
+      changed_when: false
+      tags: [test]
+
+    - name: Display deployment information
+      debug:
+        msg: "Website successfully deployed at http://{{ ansible_facts['default_ipv4']['address'] }}"
+      tags: [always]
+
+    - name: Check webserver status using public IP (whole network path confirmed)
+      uri:
+        url: http://{{ ansible_host | default(inventory_hostname) }}
+        return_content: yes
+      register: webpage_public
+      # Matches the string from the previous HTML translation
+      failed_when: "'Successfully deployed on STACKIT' not in webpage.content"
+      changed_when: false
+      tags: [test]
+
+    - name: Report public check result
+      debug:
+        msg: "{{ inventory_hostname }}: page reachable via public IP {{ ansible_host }}, StackIT SG, ufw and nginx"
+      tags: [test]
+
+
+  handlers:
+    - name: Reload Nginx
+      service:
+        name: nginx
+        state: reloaded

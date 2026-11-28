@@ -1,0 +1,1 @@
+export STACKIT_SERVICE_ACCOUNT_KEY_PATH="~/.ssh/sa_key.json"

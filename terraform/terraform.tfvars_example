@@ -1,0 +1,6 @@
+   # In terraform.tfvars
+   project_id   = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   image_id     = "921eb971-044d-4319-82a3-fba2da7d2452" # ubuntu 26.04
+   ip_address_ssh_home = "16.148.155.2/32" # The SSH address of your local server
+   machine_type             = "c3i.1"                    # small vm 1 cpu 2gb
+   service_account_key_path = "/home/myuser/.ssh/sa_key.json"
